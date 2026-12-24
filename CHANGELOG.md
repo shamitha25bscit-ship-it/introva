@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [08c665a] - 2026-12-24 15:05:15 IST
+
+- **Progression**: `887d2fe` --> `461c45d` --> `08c665a`
+- **Old Commit Hash**: `887d2fe`
+- **New Commit Hash**: `08c665a`
+- **Timestamp (IST)**: `2026-12-24 15:05:15 IST`
+- **Commit Message**: `feat(progress): add practice streaks and milestone badges`
+
+### Progression Summary
+Added persisted `introva_practice_days` tracking in `ProgressService` (`Source-Code/lib/services/progress_service.dart`) with `currentStreak`, `longestStreak`, and `totalPracticeDays` updated when topics, prompts, or intros are completed.
+Created `MilestoneBadgesCard` in `Source-Code/lib/widgets/milestone_badges.dart` displaying streak pills and 5 unlockable badges (*First Intro*, *5 Prompts Done*, *Topic Explorer*, *3-Day Streak*, *All Topics Done*).
+Integrated `MilestoneBadgesCard` into `Source-Code/lib/screens/progress_screen.dart` below the Learning Journey card and added a 3-day streak/badge test in `Source-Code/test/widget_test.dart`.
+Verified with `flutter analyze` (No issues found!) and `flutter test` (All 8 tests passed!).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-24__01-02-19.log` (1,891 bytes) is the newest log file for this session.
+It records typing `do 5` inside VS Code and confirming the commit checkpoint with `yes`.
+Unrelated non-project browser entries are omitted; the VS Code session activity matches this commit.
+
+---
+
 ## [887d2fe] - 2026-12-24 15:00:47 IST
 
 - **Progression**: `110e08d` --> `0c7a395` --> `887d2fe`
