@@ -3,6 +3,7 @@ import 'package:introva/main.dart';
 import 'package:introva/screens/main_shell.dart';
 import 'package:introva/services/progress_service.dart';
 import 'package:introva/services/topic_service.dart';
+import 'package:introva/widgets/speech_timer_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -172,5 +173,38 @@ void main() {
     await tester.tap(find.text('Reset'));
     await tester.pumpAndSettle();
     expect(service.totalCompletedTopics, 0);
+  });
+
+  testWidgets('SpeechTimerCard switches presets, counts down, and resets', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Padding(
+            padding: EdgeInsets.all(16),
+            child: SpeechTimerCard(),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('00:30'), findsOneWidget);
+
+    await tester.tap(find.text('60s'));
+    await tester.pump();
+    expect(find.text('01:00'), findsOneWidget);
+
+    await tester.tap(find.text('Start Timer'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('00:58'), findsOneWidget);
+
+    await tester.tap(find.text('Pause'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('00:58'), findsOneWidget);
+
+    await tester.tap(find.text('Reset'));
+    await tester.pump();
+    expect(find.text('01:00'), findsOneWidget);
   });
 }

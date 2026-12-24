@@ -3,6 +3,7 @@ import 'package:introva/models/intro_topic.dart';
 import 'package:introva/models/practice_record.dart';
 import 'package:introva/services/progress_service.dart';
 import 'package:introva/widgets/confidence_rating.dart';
+import 'package:introva/widgets/speech_timer_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PracticeScreen extends StatefulWidget {
@@ -276,6 +277,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 16),
+          const SpeechTimerCard(),
           const SizedBox(height: 16),
           Text(
             'How confident do you feel?',
