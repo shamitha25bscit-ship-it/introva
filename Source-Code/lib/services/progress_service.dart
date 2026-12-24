@@ -17,9 +17,11 @@ class ProgressService extends ChangeNotifier {
   static const _userNameKey = 'introva_user_name';
   static const _userRoleKey = 'introva_user_role';
   static const _themeModeKey = 'introva_theme_mode';
+  static const _practiceDaysKey = 'introva_practice_days';
 
   final Set<String> _completedTopicIds = {};
   final Set<String> _completedPromptIds = {};
+  final Set<String> _practiceDays = {};
   final List<PracticeRecord> _records = [];
   String _userName = '';
   String _userRole = '';
@@ -36,6 +38,60 @@ class ProgressService extends ChangeNotifier {
 
   int get totalCompletedTopics => _completedTopicIds.length;
   int get totalCompletedPrompts => _completedPromptIds.length;
+  int get totalPracticeDays => _practiceDays.length;
+
+  static String _dayKey(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  void _recordPracticeDay([DateTime? date]) {
+    _practiceDays.add(_dayKey(date ?? DateTime.now()));
+  }
+
+  int get currentStreak {
+    if (_practiceDays.isEmpty) return 0;
+    final now = DateTime.now();
+    var day = DateTime(now.year, now.month, now.day);
+    if (!_practiceDays.contains(_dayKey(day))) {
+      day = day.subtract(const Duration(days: 1));
+      if (!_practiceDays.contains(_dayKey(day))) {
+        return 0;
+      }
+    }
+    var streak = 0;
+    while (_practiceDays.contains(_dayKey(day))) {
+      streak++;
+      day = day.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
+
+  int get longestStreak {
+    if (_practiceDays.isEmpty) return 0;
+    final dates = _practiceDays
+        .map(DateTime.tryParse)
+        .whereType<DateTime>()
+        .map((d) => DateTime(d.year, d.month, d.day))
+        .toList()
+      ..sort();
+    if (dates.isEmpty) return 0;
+
+    var best = 1;
+    var run = 1;
+    for (var i = 1; i < dates.length; i++) {
+      final diff = dates[i].difference(dates[i - 1]).inDays;
+      if (diff == 1) {
+        run++;
+        if (run > best) best = run;
+      } else if (diff > 1) {
+        run = 1;
+      }
+    }
+    return best;
+  }
 
   double get averageConfidence {
     if (_records.isEmpty) return 0;
@@ -85,6 +141,9 @@ class ProgressService extends ChangeNotifier {
       _completedPromptIds
         ..clear()
         ..addAll(prefs.getStringList(_completedPromptsKey) ?? const []);
+      _practiceDays
+        ..clear()
+        ..addAll(prefs.getStringList(_practiceDaysKey) ?? const []);
       _userName = prefs.getString(_userNameKey) ?? '';
       _userRole = prefs.getString(_userRoleKey) ?? '';
       _themeMode = _parseThemeMode(prefs.getString(_themeModeKey));
@@ -121,6 +180,10 @@ class ProgressService extends ChangeNotifier {
         _completedPromptIds.toList(),
       );
       await prefs.setStringList(
+        _practiceDaysKey,
+        _practiceDays.toList(),
+      );
+      await prefs.setStringList(
         _recordsKey,
         _records.map((r) => jsonEncode(r.toJson())).toList(),
       );
@@ -153,6 +216,7 @@ class ProgressService extends ChangeNotifier {
   Future<void> resetProgress() async {
     _completedTopicIds.clear();
     _completedPromptIds.clear();
+    _practiceDays.clear();
     _records.clear();
     notifyListeners();
     await _save();
@@ -163,6 +227,7 @@ class ProgressService extends ChangeNotifier {
       _completedTopicIds.remove(topicId);
     } else {
       _completedTopicIds.add(topicId);
+      _recordPracticeDay();
     }
     notifyListeners();
     await _save();
@@ -173,6 +238,7 @@ class ProgressService extends ChangeNotifier {
       _completedPromptIds.remove(promptId);
     } else {
       _completedPromptIds.add(promptId);
+      _recordPracticeDay();
       final allDone = topic.practicePrompts
           .every((p) => _completedPromptIds.contains(p.id));
       if (allDone) {
@@ -185,6 +251,7 @@ class ProgressService extends ChangeNotifier {
 
   Future<void> addRecord(PracticeRecord record) async {
     _records.insert(0, record);
+    _recordPracticeDay(record.completedAt);
     notifyListeners();
     await _save();
   }

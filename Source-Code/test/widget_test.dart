@@ -253,4 +253,59 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.records.first.draftText, 'Updated intro draft');
   });
+
+  testWidgets('ProgressScreen displays streak and unlocks milestone badges', (
+    WidgetTester tester,
+  ) async {
+    final service = ProgressService(persist: false);
+    final topics = const TopicService().getTopics();
+    final today = DateTime.now();
+
+    await service.addRecord(
+      PracticeRecord(
+        id: 's1',
+        topicId: topics.first.id,
+        topicTitle: topics.first.title,
+        situation: topics.first.category,
+        draftText: 'Day 1 intro',
+        completedAt: today.subtract(const Duration(days: 2)),
+        confidenceRating: 4,
+      ),
+    );
+    await service.addRecord(
+      PracticeRecord(
+        id: 's2',
+        topicId: topics.first.id,
+        topicTitle: topics.first.title,
+        situation: topics.first.category,
+        draftText: 'Day 2 intro',
+        completedAt: today.subtract(const Duration(days: 1)),
+        confidenceRating: 4,
+      ),
+    );
+    await service.addRecord(
+      PracticeRecord(
+        id: 's3',
+        topicId: topics.first.id,
+        topicTitle: topics.first.title,
+        situation: topics.first.category,
+        draftText: 'Day 3 intro',
+        completedAt: today,
+        confidenceRating: 5,
+      ),
+    );
+
+    expect(service.currentStreak, 3);
+    expect(service.longestStreak, 3);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProgressScreen(topics: topics, progressService: service),
+      ),
+    );
+
+    expect(find.text('Streak & Badges'), findsOneWidget);
+    expect(find.text('3-day streak'), findsOneWidget);
+    expect(find.text('2/5 unlocked'), findsOneWidget);
+  });
 }

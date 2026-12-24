@@ -3,6 +3,7 @@ import 'package:introva/models/intro_topic.dart';
 import 'package:introva/models/practice_record.dart';
 import 'package:introva/services/progress_service.dart';
 import 'package:introva/widgets/confidence_rating.dart';
+import 'package:introva/widgets/milestone_badges.dart';
 import 'package:introva/widgets/stat_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -169,6 +170,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     ],
                   ),
                 ),
+              ),
+              const SizedBox(height: 16),
+              MilestoneBadgesCard(
+                progressService: progressService,
+                totalTopics: topics.length,
               ),
               const SizedBox(height: 22),
               Text(
