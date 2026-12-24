@@ -10,10 +10,12 @@ class TopicDetailScreen extends StatelessWidget {
     super.key,
     required this.topic,
     required this.progressService,
+    this.initialTabIndex = 0,
   });
 
   final IntroTopic topic;
   final ProgressService progressService;
+  final int initialTabIndex;
 
   Future<void> _copyExample(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: topic.exampleIntro));
@@ -36,6 +38,7 @@ class TopicDetailScreen extends StatelessWidget {
 
         return DefaultTabController(
           length: 2,
+          initialIndex: initialTabIndex.clamp(0, 1),
           child: Scaffold(
             appBar: AppBar(
               title: Text(topic.title),

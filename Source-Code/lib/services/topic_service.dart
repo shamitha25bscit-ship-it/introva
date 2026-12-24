@@ -26,6 +26,18 @@ class TopicService {
     return dailyTips[index];
   }
 
+  ({IntroTopic topic, PracticePrompt prompt}) getPromptOfTheDay() {
+    final topics = getTopics();
+    final pairs = <({IntroTopic topic, PracticePrompt prompt})>[
+      for (final topic in topics)
+        for (final prompt in topic.practicePrompts)
+          (topic: topic, prompt: prompt),
+    ];
+    final now = DateTime.now();
+    final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
+    return pairs[dayOfYear % pairs.length];
+  }
+
   List<IntroTopic> getTopics() {
     return const [
       IntroTopic(
@@ -87,6 +99,17 @@ class TopicService {
               'Uses plain everyday language',
               'Explains the benefit of your work',
               'Sounds warm and natural',
+            ],
+          ),
+          PracticePrompt(
+            id: 'ep_3',
+            question:
+                'Deliver a 15-second ultra-short pitch when you only have one quick moment in a hallway.',
+            hint: 'Keep only your name, core strength, and current goal.',
+            checklist: [
+              'No more than 2 short sentences',
+              'Easy to remember',
+              'Sounds confident without rushing',
             ],
           ),
         ],
@@ -154,6 +177,17 @@ class TopicService {
               'Easy to follow without pauses',
             ],
           ),
+          PracticePrompt(
+            id: 'ji_3',
+            question:
+                'Introduce yourself to a panel of 3 interviewers in a final round.',
+            hint: 'Acknowledge everyone and tie your story to teamwork and impact.',
+            checklist: [
+              'Greets the panel warmly',
+              'Mentions collaboration or leadership',
+              'Ends by expressing readiness to contribute',
+            ],
+          ),
         ],
       ),
       IntroTopic(
@@ -202,6 +236,28 @@ class TopicService {
               'Includes shared context',
               'Sounds relaxed and friendly',
               'Ends with an open-ended question',
+            ],
+          ),
+          PracticePrompt(
+            id: 'ne_2',
+            question:
+                'Introduce yourself when joining a group of three people already chatting.',
+            hint: 'Wait for a natural pause, smile, and keep it light.',
+            checklist: [
+              'Politely asks to join',
+              'Short 1-sentence intro',
+              'Shows curiosity in their topic',
+            ],
+          ),
+          PracticePrompt(
+            id: 'ne_3',
+            question:
+                'Practice introducing yourself in a virtual breakout room on Zoom or Meet.',
+            hint: 'Mention your city/campus and what you hope to learn from the session.',
+            checklist: [
+              'States name and location or background',
+              'Keeps tone energetic for video',
+              'Invites others to introduce themselves',
             ],
           ),
         ],
@@ -253,6 +309,28 @@ class TopicService {
               'Expresses eagerness to collaborate',
             ],
           ),
+          PracticePrompt(
+            id: 'fd_2',
+            question:
+                'Draft a friendly Slack or Microsoft Teams message for the #introductions channel.',
+            hint: 'Use short lines or bullets so teammates can skim easily.',
+            checklist: [
+              'Easy to read quickly',
+              'Shares how teammates can reach you',
+              'Warm and approachable tone',
+            ],
+          ),
+          PracticePrompt(
+            id: 'fd_3',
+            question:
+                'Introduce yourself to your new manager during your very first 1-on-1 meeting.',
+            hint: 'Mention one strength and one area you are excited to learn.',
+            checklist: [
+              'Shares your working style briefly',
+              'Mentions a learning goal',
+              'Invites feedback early',
+            ],
+          ),
         ],
       ),
       IntroTopic(
@@ -295,6 +373,28 @@ class TopicService {
               'States name and team',
               'Explains your role in the meeting',
               'Short enough for a group call',
+            ],
+          ),
+          PracticePrompt(
+            id: 'tm_2',
+            question:
+                'Practice a quick intro when joining a weekly standup as a guest contributor.',
+            hint: 'Tie your intro directly to the task or milestone you are helping with.',
+            checklist: [
+              'Respects the meeting pace',
+              'Names your current task clearly',
+              'Offers to follow up if needed',
+            ],
+          ),
+          PracticePrompt(
+            id: 'tm_3',
+            question:
+                'Introduce yourself when taking over a project handoff from a colleague.',
+            hint: 'Reassure the group you are up to speed and welcome questions.',
+            checklist: [
+              'Acknowledges the previous owner',
+              'States next steps clearly',
+              'Shows calm ownership',
             ],
           ),
         ],
@@ -347,6 +447,28 @@ class TopicService {
               'Stays polite and concise',
             ],
           ),
+          PracticePrompt(
+            id: 'wi_2',
+            question:
+                'Write a cold email introducing yourself to a recruiter for a summer internship.',
+            hint: 'Include a clear subject line and link or mention of one project.',
+            checklist: [
+              'Clear, specific subject line',
+              'Highlights one relevant skill or project',
+              'Includes a polite closing ask',
+            ],
+          ),
+          PracticePrompt(
+            id: 'wi_3',
+            question:
+                'Draft a 2-line bio for your LinkedIn headline or portfolio "About" section.',
+            hint: 'Combine what you do, who you help, and what you are excited about.',
+            checklist: [
+              'Easy to scan in 5 seconds',
+              'Free of buzzword clutter',
+              'Reflects your current goal',
+            ],
+          ),
         ],
       ),
       IntroTopic(
@@ -396,6 +518,28 @@ class TopicService {
               'Tells the audience what to expect',
             ],
           ),
+          PracticePrompt(
+            id: 'po_2',
+            question:
+                'Introduce yourself before answering a Q&A session at a seminar.',
+            hint: 'Briefly thank the speaker and state your perspective.',
+            checklist: [
+              'Starts politely',
+              'Short context about yourself',
+              'Transitions smoothly to your question',
+            ],
+          ),
+          PracticePrompt(
+            id: 'po_3',
+            question:
+                'Draft an opener for a live app demo to judges or stakeholders.',
+            hint: 'Lead with the real-world problem your app solves.',
+            checklist: [
+              'Mentions the user problem first',
+              'Introduces yourself and your role',
+              'Sets clear expectations for the demo',
+            ],
+          ),
         ],
       ),
       IntroTopic(
@@ -443,6 +587,28 @@ class TopicService {
               'Mentions name and program',
               'Shares one interest or strength',
               'Warm and encouraging tone',
+            ],
+          ),
+          PracticePrompt(
+            id: 'cc_2',
+            question:
+                'Introduce yourself to a new student club or hackathon team.',
+            hint: 'Share one skill you can contribute and what you want to build.',
+            checklist: [
+              'States what you can help with',
+              'Shows teamwork mindset',
+              'Energetic and concise',
+            ],
+          ),
+          PracticePrompt(
+            id: 'cc_3',
+            question:
+                'Draft a polite intro when meeting a professor or project mentor during office hours.',
+            hint: 'Remind them of your class/section and clearly state why you stopped by.',
+            checklist: [
+              'States name and class/section',
+              'Explains purpose respectfully',
+              'Thanks them for their time',
             ],
           ),
         ],

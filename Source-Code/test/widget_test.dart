@@ -86,4 +86,48 @@ void main() {
     );
     expect(logHeading, findsOneWidget);
   });
+
+  test('TopicService includes at least 20 practice prompts', () {
+    const service = TopicService();
+    final topics = service.getTopics();
+    final promptCount = topics.fold<int>(
+      0,
+      (sum, topic) => sum + topic.practicePrompts.length,
+    );
+    expect(promptCount, greaterThanOrEqualTo(20));
+    expect(service.getPromptOfTheDay().prompt.question, isNotEmpty);
+  });
+
+  testWidgets('HomeScreen shows Prompt of the Day and opens Practice tab', (
+    WidgetTester tester,
+  ) async {
+    final service = ProgressService(persist: false);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MainShell(progressService: service),
+      ),
+    );
+
+    final podCard = find.text('Prompt of the Day');
+    await tester.scrollUntilVisible(
+      podCard,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(podCard, findsOneWidget);
+
+    final practiceNow = find.text('Practice now');
+    await tester.scrollUntilVisible(
+      practiceNow,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(practiceNow);
+    await tester.pumpAndSettle();
+
+    await tester.tap(practiceNow);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Practice Prompts'), findsOneWidget);
+  });
 }
