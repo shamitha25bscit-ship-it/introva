@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [17702de] - 2026-12-24 12:10:04 IST
+
+- **Progression**: `0c6e9da` --> `1e431dc` --> `17702de`
+- **Old Commit Hash**: `0c6e9da`
+- **New Commit Hash**: `17702de`
+- **Timestamp (IST)**: `2026-12-24 12:10:04 IST`
+- **Commit Message**: `feat(ui): add animated splash screen for Introva`
+
+### Progression Summary
+Added `IntrovaLogo` widget in `Source-Code/lib/widgets/introva_logo.dart` with a gradient rounded-square mark, inner border, sparkle icon, and stylized `I`.
+Added `SplashScreen` in `Source-Code/lib/screens/splash_screen.dart` featuring ambient glow orbs, a pulsing logo halo, staggered entrance animations, the `"Introduce yourself with confidence"` tagline, and an animated linear progress bar that transitions to `HomeScreen`.
+Updated `Source-Code/lib/main.dart` to launch `SplashScreen` as `home` and updated `Source-Code/test/widget_test.dart` to verify branding and navigation.
+Verified with `flutter analyze` (No issues found!) and `flutter test` (All tests passed!).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-23__22-06-56.log` (3,754 bytes) is the newest log for this session.
+It records typing the request for an attractive Introva splash screen with the app logo, app name, tagline `"introduce yourself with confidence"`, and a smooth loading animation.
+It also shows typing `continue` in VS Code and confirming the commit checkpoint with `yess`.
+The session activity matches the splash screen implementation and commit workflow in this commit.
+
+---
+
 ## [0c6e9da] - 2026-12-24 11:58:21 IST
 
 - **Progression**: `9bc47c3` --> `0c6e9da`
