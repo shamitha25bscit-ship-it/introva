@@ -1,12 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:introva/main.dart';
-import 'package:introva/screens/home_screen.dart';
+import 'package:introva/screens/main_shell.dart';
+import 'package:introva/services/progress_service.dart';
+import 'package:introva/services/topic_service.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('SplashScreen displays branding and navigates to HomeScreen', (
+  testWidgets('SplashScreen navigates to MainShell with 4 tabs', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const IntrovaApp());
+    final service = ProgressService(persist: false);
+    await tester.pumpWidget(IntrovaApp(progressService: service));
 
     expect(find.text('Introva'), findsOneWidget);
     expect(find.text('Introduce yourself with confidence'), findsOneWidget);
@@ -14,7 +18,72 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2900));
     await tester.pumpAndSettle();
 
-    expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('v1.0.0'), findsOneWidget);
+    expect(find.byType(MainShell), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Topics'), findsOneWidget);
+    expect(find.text('Practice'), findsWidgets);
+    expect(find.text('Progress'), findsOneWidget);
+  });
+
+  testWidgets('Topics, Practice save, and Progress log work end to end', (
+    WidgetTester tester,
+  ) async {
+    final service = ProgressService(persist: false);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MainShell(progressService: service),
+      ),
+    );
+
+    // Switch to Topics tab and open Elevator Pitch.
+    await tester.tap(find.text('Topics'));
+    await tester.pumpAndSettle();
+    expect(find.text('Elevator Pitch'), findsOneWidget);
+
+    await tester.tap(find.text('Job Interviews'));
+    await tester.pumpAndSettle();
+    expect(find.text('Why It Matters'), findsOneWidget);
+
+    // Mark topic complete and go back.
+    await tester.tap(find.text('Mark Topic as Complete'));
+    await tester.pumpAndSettle();
+    expect(service.isTopicCompleted('job_interview'), isTrue);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Switch to Practice tab, enter details, and save to Progress log.
+    await tester.tap(find.byIcon(Icons.edit_note_outlined));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'Shamitha');
+    await tester.enterText(fields.at(1), 'a B.Sc. IT student');
+    await tester.pump();
+
+    final saveButton = find.text('Save to My Progress Log');
+    await tester.scrollUntilVisible(
+      saveButton,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    expect(service.records.length, 1);
+    expect(service.records.first.draftText, contains('Shamitha'));
+
+    // Verify Progress tab shows the saved record and completed topic count.
+    await tester.tap(find.text('Progress'));
+    await tester.pumpAndSettle();
+    expect(find.text('1/${const TopicService().getTopics().length}'),
+        findsOneWidget);
+    final logHeading = find.text('Saved Practice Log (1)');
+    await tester.scrollUntilVisible(
+      logHeading,
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(logHeading, findsOneWidget);
   });
 }

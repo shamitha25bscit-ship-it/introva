@@ -1,0 +1,175 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:introva/models/intro_topic.dart';
+import 'package:introva/models/practice_record.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class ProgressService extends ChangeNotifier {
+  ProgressService({this.persist = true});
+
+  final bool persist;
+
+  static const _completedTopicsKey = 'introva_completed_topics';
+  static const _completedPromptsKey = 'introva_completed_prompts';
+  static const _recordsKey = 'introva_practice_records';
+  static const _userNameKey = 'introva_user_name';
+  static const _userRoleKey = 'introva_user_role';
+
+  final Set<String> _completedTopicIds = {};
+  final Set<String> _completedPromptIds = {};
+  final List<PracticeRecord> _records = [];
+  String _userName = '';
+  String _userRole = '';
+  bool _loaded = false;
+
+  bool get isLoaded => _loaded;
+  String get userName => _userName;
+  String get userRole => _userRole;
+  Set<String> get completedTopicIds => Set.unmodifiable(_completedTopicIds);
+  Set<String> get completedPromptIds => Set.unmodifiable(_completedPromptIds);
+  List<PracticeRecord> get records => List.unmodifiable(_records);
+
+  int get totalCompletedTopics => _completedTopicIds.length;
+  int get totalCompletedPrompts => _completedPromptIds.length;
+
+  double get averageConfidence {
+    if (_records.isEmpty) return 0;
+    final sum = _records.fold<int>(0, (acc, r) => acc + r.confidenceRating);
+    return sum / _records.length;
+  }
+
+  bool isTopicCompleted(String topicId) => _completedTopicIds.contains(topicId);
+
+  bool isPromptCompleted(String promptId) =>
+      _completedPromptIds.contains(promptId);
+
+  double getTopicProgress(IntroTopic topic) {
+    if (isTopicCompleted(topic.id)) return 1.0;
+    if (topic.practicePrompts.isEmpty) return 0.0;
+    final done = topic.practicePrompts
+        .where((p) => _completedPromptIds.contains(p.id))
+        .length;
+    return done / topic.practicePrompts.length;
+  }
+
+  double getOverallProgress(List<IntroTopic> topics) {
+    if (topics.isEmpty) return 0.0;
+    final total = topics.fold<double>(
+      0.0,
+      (acc, topic) => acc + getTopicProgress(topic),
+    );
+    return total / topics.length;
+  }
+
+  int countTotalPrompts(List<IntroTopic> topics) {
+    return topics.fold<int>(0, (acc, t) => acc + t.practicePrompts.length);
+  }
+
+  Future<void> load() async {
+    if (!persist) {
+      _loaded = true;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _completedTopicIds
+        ..clear()
+        ..addAll(prefs.getStringList(_completedTopicsKey) ?? const []);
+      _completedPromptIds
+        ..clear()
+        ..addAll(prefs.getStringList(_completedPromptsKey) ?? const []);
+      _userName = prefs.getString(_userNameKey) ?? '';
+      _userRole = prefs.getString(_userRoleKey) ?? '';
+
+      final rawRecords = prefs.getStringList(_recordsKey) ?? const [];
+      _records.clear();
+      for (final raw in rawRecords) {
+        try {
+          final map = jsonDecode(raw) as Map<String, dynamic>;
+          _records.add(PracticeRecord.fromJson(map));
+        } catch (_) {
+          // Skip malformed stored entries cleanly.
+        }
+      }
+      _records.sort((a, b) => b.completedAt.compareTo(a.completedAt));
+    } catch (_) {
+      // Continue cleanly in memory if preferences are unavailable.
+    } finally {
+      _loaded = true;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _save() async {
+    if (!persist) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(
+        _completedTopicsKey,
+        _completedTopicIds.toList(),
+      );
+      await prefs.setStringList(
+        _completedPromptsKey,
+        _completedPromptIds.toList(),
+      );
+      await prefs.setStringList(
+        _recordsKey,
+        _records.map((r) => jsonEncode(r.toJson())).toList(),
+      );
+      await prefs.setString(_userNameKey, _userName);
+      await prefs.setString(_userRoleKey, _userRole);
+    } catch (_) {
+      // Ignore persistence write failures gracefully.
+    }
+  }
+
+  Future<void> toggleTopicComplete(String topicId) async {
+    if (_completedTopicIds.contains(topicId)) {
+      _completedTopicIds.remove(topicId);
+    } else {
+      _completedTopicIds.add(topicId);
+    }
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> togglePromptComplete(IntroTopic topic, String promptId) async {
+    if (_completedPromptIds.contains(promptId)) {
+      _completedPromptIds.remove(promptId);
+    } else {
+      _completedPromptIds.add(promptId);
+      final allDone = topic.practicePrompts
+          .every((p) => _completedPromptIds.contains(p.id));
+      if (allDone) {
+        _completedTopicIds.add(topic.id);
+      }
+    }
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> addRecord(PracticeRecord record) async {
+    _records.insert(0, record);
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> deleteRecord(String recordId) async {
+    _records.removeWhere((r) => r.id == recordId);
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> updateProfile({
+    required String name,
+    required String role,
+  }) async {
+    _userName = name.trim();
+    _userRole = role.trim();
+    notifyListeners();
+    await _save();
+  }
+}

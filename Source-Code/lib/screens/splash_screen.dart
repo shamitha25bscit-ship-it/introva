@@ -1,15 +1,18 @@
 import 'dart:async';
 
-import 'package:introva/screens/home_screen.dart';
+import 'package:introva/screens/main_shell.dart';
+import 'package:introva/services/progress_service.dart';
 import 'package:introva/widgets/introva_logo.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
+    required this.progressService,
     this.duration = const Duration(milliseconds: 2800),
   });
 
+  final ProgressService progressService;
   final Duration duration;
 
   @override
@@ -108,7 +111,7 @@ class _SplashScreenState extends State<SplashScreen>
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 500),
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const HomeScreen(),
+            MainShell(progressService: widget.progressService),
         transitionsBuilder: (context, animation, secondaryAnimation, child) =>
             FadeTransition(opacity: animation, child: child),
       ),

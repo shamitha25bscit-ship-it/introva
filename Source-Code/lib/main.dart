@@ -1,31 +1,39 @@
 import 'package:introva/screens/splash_screen.dart';
+import 'package:introva/services/progress_service.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
-  runApp(const IntrovaApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final progressService = ProgressService();
+  await progressService.load();
+  runApp(IntrovaApp(progressService: progressService));
 }
 
 class IntrovaApp extends StatelessWidget {
-  const IntrovaApp({super.key});
+  const IntrovaApp({super.key, this.progressService});
+
+  final ProgressService? progressService;
 
   @override
   Widget build(BuildContext context) {
+    final service = progressService ?? ProgressService(persist: false);
+
     return MaterialApp(
       title: 'Introva',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4F46E5)),
         useMaterial3: true,
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.indigo,
+          seedColor: const Color(0xFF4F46E5),
           brightness: Brightness.dark,
         ),
         useMaterial3: true,
       ),
       themeMode: ThemeMode.system,
-      home: const SplashScreen(),
+      home: SplashScreen(progressService: service),
     );
   }
 }
