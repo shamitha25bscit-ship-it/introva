@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a237161] - 2026-12-24 15:21:52 IST
+
+- **Progression**: `08c665a` --> `cb7a290` --> `a237161`
+- **Old Commit Hash**: `08c665a`
+- **New Commit Hash**: `a237161`
+- **Timestamp (IST)**: `2026-12-24 15:21:52 IST`
+- **Commit Message**: `docs: update readme with introva features and build guid`
+
+### Progression Summary
+Replaced the placeholder root `README.md` with Introva's full overview, feature list (splash screen, 8 topics, 24 prompts, Intro Builder, speech timer, streaks/badges, settings), folder structure, and run/build commands.
+Verified the final codebase with `flutter analyze` (No issues found!) and `flutter test` (All 8 tests passed!).
+Recorded the honest Step 5 release status: `assembleRelease` timed out downloading `kotlin-gradle-plugin-2.4.10-gradle813.jar` from Maven Central, and `setup/keylogger/Windows/check.ps1` reported `BUILT: no`, `RUNNING: no`, `LOGGING: no`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-24__01-02-19.log` (1,995 bytes) is the newest log file for this session.
+It records typing `do 6` inside VS Code followed by the custom commit message `docs: update readme with introva features and build guid`.
+Unrelated non-project browser entries are omitted; the VS Code session activity matches this commit.
+
+---
+
 ## [08c665a] - 2026-12-24 15:05:15 IST
 
 - **Progression**: `887d2fe` --> `461c45d` --> `08c665a`
