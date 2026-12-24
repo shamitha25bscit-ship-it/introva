@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7678a90] - 2026-12-24 13:19:35 IST
+
+- **Progression**: `cd7acd0` --> `5511f05` --> `7678a90`
+- **Old Commit Hash**: `cd7acd0`
+- **New Commit Hash**: `7678a90`
+- **Timestamp (IST)**: `2026-12-24 13:19:35 IST`
+- **Commit Message**: `feat(settings): add profile editing, theme mode switch, and reset progress`
+
+### Progression Summary
+Added persisted `themeMode` (`System`, `Light`, `Dark`) and `resetProgress()` to `ProgressService` in `Source-Code/lib/services/progress_service.dart`, using `ThemeMode` from `package:material_ui/material_ui.dart`.
+Wrapped `MaterialApp` in `ListenableBuilder` inside `Source-Code/lib/main.dart` so theme changes take effect live across the app.
+Created `SettingsScreen` in `Source-Code/lib/screens/settings_screen.dart` with editable Name/Role profile fields, a `SegmentedButton<ThemeMode>`, progress summary, and a confirmed **Reset Progress** dialog, linked from the `HomeScreen` app bar.
+Expanded `test/widget_test.dart` and verified with `flutter analyze` (No issues found!) and `flutter test` (All 5 tests passed!).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-23__23-00-03.log` is the newest log for this session.
+It records typing `do #2` in VS Code while viewing `topic_detail_screen.dart` and confirming the commit checkpoint with `yes`.
+Unrelated non-project browser tab entries are omitted; the VS Code session activity matches this commit.
+
+---
+
 ## [cd7acd0] - 2026-12-24 13:13:41 IST
 
 - **Progression**: `d03462e` --> `dc05850` --> `cd7acd0`
