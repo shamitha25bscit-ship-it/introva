@@ -1,4 +1,4 @@
-import 'package:introva/screens/home_screen.dart';
+import 'package:introva/screens/splash_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -25,7 +25,7 @@ class IntrovaApp extends StatelessWidget {
         useMaterial3: true,
       ),
       themeMode: ThemeMode.system,
-      home: const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }
