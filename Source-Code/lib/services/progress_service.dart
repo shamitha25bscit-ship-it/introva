@@ -195,6 +195,30 @@ class ProgressService extends ChangeNotifier {
     await _save();
   }
 
+  Future<void> toggleFavoriteRecord(String recordId) async {
+    final index = _records.indexWhere((r) => r.id == recordId);
+    if (index == -1) return;
+    final current = _records[index];
+    _records[index] = current.copyWith(isFavorite: !current.isFavorite);
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> updateRecord({
+    required String recordId,
+    required String draftText,
+    required int confidenceRating,
+  }) async {
+    final index = _records.indexWhere((r) => r.id == recordId);
+    if (index == -1) return;
+    _records[index] = _records[index].copyWith(
+      draftText: draftText.trim(),
+      confidenceRating: confidenceRating.clamp(1, 5),
+    );
+    notifyListeners();
+    await _save();
+  }
+
   Future<void> updateProfile({
     required String name,
     required String role,

@@ -24,13 +24,62 @@ class PracticeScreen extends StatefulWidget {
   State<PracticeScreen> createState() => _PracticeScreenState();
 }
 
+class _IntroTemplate {
+  const _IntroTemplate({
+    required this.label,
+    required this.role,
+    required this.strength,
+    required this.goal,
+  });
+
+  final String label;
+  final String role;
+  final String strength;
+  final String goal;
+}
+
 class _PracticeScreenState extends State<PracticeScreen> {
+  static const List<_IntroTemplate> _templates = [
+    _IntroTemplate(
+      label: 'Student',
+      role: 'a B.Sc. IT student',
+      strength: 'building practical mobile apps and learning UI design',
+      goal: 'gain hands-on experience through an internship and team projects',
+    ),
+    _IntroTemplate(
+      label: 'Fresher',
+      role: 'a recent computer science graduate',
+      strength: 'writing clean Flutter code and solving user problems',
+      goal: 'start my career with a supportive product engineering team',
+    ),
+    _IntroTemplate(
+      label: 'Experienced',
+      role: 'a software developer with 3+ years of experience',
+      strength: 'delivering reliable mobile features and mentoring teammates',
+      goal: 'take on larger product ownership and technical impact',
+    ),
+    _IntroTemplate(
+      label: 'Career Switcher',
+      role: 'a professional transitioning into software development',
+      strength: 'bringing strong communication skills alongside new Flutter projects',
+      goal: 'contribute to real products while growing quickly in tech',
+    ),
+  ];
+
   late IntroTopic _selectedTopic;
   final _nameController = TextEditingController();
   final _roleController = TextEditingController();
   final _strengthController = TextEditingController();
   final _goalController = TextEditingController();
   int _confidence = 3;
+
+  void _applyTemplate(_IntroTemplate template) {
+    setState(() {
+      _roleController.text = template.role;
+      _strengthController.text = template.strength;
+      _goalController.text = template.goal;
+    });
+  }
 
   @override
   void initState() {
@@ -150,6 +199,26 @@ class _PracticeScreenState extends State<PracticeScreen> {
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Quick Templates',
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final template in _templates)
+                ActionChip(
+                  avatar: const Icon(Icons.auto_fix_high_rounded, size: 16),
+                  label: Text(template.label),
+                  onPressed: () => _applyTemplate(template),
+                ),
+            ],
           ),
           const SizedBox(height: 16),
           if (widget.topics.length > 1) ...[

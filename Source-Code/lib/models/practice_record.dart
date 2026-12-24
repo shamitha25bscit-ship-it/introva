@@ -7,6 +7,7 @@ class PracticeRecord {
     required this.draftText,
     required this.completedAt,
     required this.confidenceRating,
+    this.isFavorite = false,
   });
 
   final String id;
@@ -16,6 +17,29 @@ class PracticeRecord {
   final String draftText;
   final DateTime completedAt;
   final int confidenceRating;
+  final bool isFavorite;
+
+  PracticeRecord copyWith({
+    String? id,
+    String? topicId,
+    String? topicTitle,
+    String? situation,
+    String? draftText,
+    DateTime? completedAt,
+    int? confidenceRating,
+    bool? isFavorite,
+  }) {
+    return PracticeRecord(
+      id: id ?? this.id,
+      topicId: topicId ?? this.topicId,
+      topicTitle: topicTitle ?? this.topicTitle,
+      situation: situation ?? this.situation,
+      draftText: draftText ?? this.draftText,
+      completedAt: completedAt ?? this.completedAt,
+      confidenceRating: confidenceRating ?? this.confidenceRating,
+      isFavorite: isFavorite ?? this.isFavorite,
+    );
+  }
 
   Map<String, dynamic> toJson() {
     return {
@@ -26,6 +50,7 @@ class PracticeRecord {
       'draftText': draftText,
       'completedAt': completedAt.toIso8601String(),
       'confidenceRating': confidenceRating,
+      'isFavorite': isFavorite,
     };
   }
 
@@ -39,6 +64,7 @@ class PracticeRecord {
       completedAt: DateTime.tryParse(json['completedAt'] as String? ?? '') ??
           DateTime.now(),
       confidenceRating: (json['confidenceRating'] as num?)?.toInt() ?? 3,
+      isFavorite: json['isFavorite'] as bool? ?? false,
     );
   }
 }

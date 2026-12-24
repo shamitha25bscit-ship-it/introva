@@ -2,10 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:introva/models/intro_topic.dart';
 import 'package:introva/models/practice_record.dart';
 import 'package:introva/services/progress_service.dart';
+import 'package:introva/widgets/confidence_rating.dart';
 import 'package:introva/widgets/stat_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ProgressScreen extends StatelessWidget {
+class ProgressScreen extends StatefulWidget {
   const ProgressScreen({
     super.key,
     required this.topics,
@@ -14,6 +15,13 @@ class ProgressScreen extends StatelessWidget {
 
   final List<IntroTopic> topics;
   final ProgressService progressService;
+
+  @override
+  State<ProgressScreen> createState() => _ProgressScreenState();
+}
+
+class _ProgressScreenState extends State<ProgressScreen> {
+  bool _favoritesOnly = false;
 
   String _formatDate(DateTime date) {
     final months = [
@@ -42,10 +50,34 @@ class ProgressScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _editRecord(
+    BuildContext context,
+    PracticeRecord record,
+  ) async {
+    final result = await showDialog<({String text, int rating})>(
+      context: context,
+      builder: (context) => _EditRecordDialog(record: record),
+    );
+
+    if (result != null && result.text.isNotEmpty) {
+      await widget.progressService.updateRecord(
+        recordId: record.id,
+        draftText: result.text,
+        confidenceRating: result.rating,
+      );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Saved introduction updated!')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final topics = widget.topics;
+    final progressService = widget.progressService;
 
     return ListenableBuilder(
       listenable: progressService,
@@ -53,7 +85,10 @@ class ProgressScreen extends StatelessWidget {
         final overall = progressService.getOverallProgress(topics);
         final percent = (overall * 100).round();
         final avgConfidence = progressService.averageConfidence;
-        final records = progressService.records;
+        final allRecords = progressService.records;
+        final records = _favoritesOnly
+            ? allRecords.where((r) => r.isFavorite).toList()
+            : allRecords;
 
         return Scaffold(
           appBar: AppBar(
@@ -177,11 +212,30 @@ class ProgressScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 22),
-              Text(
-                'Saved Practice Log (${records.length})',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Saved Practice Log (${allRecords.length})',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  if (allRecords.isNotEmpty)
+                    FilterChip(
+                      label: const Text('Favorites'),
+                      selected: _favoritesOnly,
+                      avatar: Icon(
+                        _favoritesOnly
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        size: 16,
+                      ),
+                      onSelected: (value) =>
+                          setState(() => _favoritesOnly = value),
+                    ),
+                ],
               ),
               const SizedBox(height: 8),
               if (records.isEmpty)
@@ -197,20 +251,26 @@ class ProgressScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       Icon(
-                        Icons.edit_note_rounded,
+                        _favoritesOnly
+                            ? Icons.favorite_border_rounded
+                            : Icons.edit_note_rounded,
                         size: 40,
                         color: colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'No saved introductions yet.',
+                        _favoritesOnly
+                            ? 'No favorite introductions yet.'
+                            : 'No saved introductions yet.',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Use the Practice tab to build and record your first self-introduction.',
+                        _favoritesOnly
+                            ? 'Tap the heart icon on any saved intro to pin it here.'
+                            : 'Use the Practice tab to build and record your first self-introduction.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
@@ -226,8 +286,9 @@ class ProgressScreen extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                       side: BorderSide(
-                        color:
-                            colorScheme.outlineVariant.withValues(alpha: 0.6),
+                        color: record.isFavorite
+                            ? Colors.pink.withValues(alpha: 0.5)
+                            : colorScheme.outlineVariant.withValues(alpha: 0.6),
                       ),
                     ),
                     child: Padding(
@@ -245,6 +306,23 @@ class ProgressScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                tooltip: record.isFavorite
+                                    ? 'Remove from favorites'
+                                    : 'Add to favorites',
+                                onPressed: () => progressService
+                                    .toggleFavoriteRecord(record.id),
+                                icon: Icon(
+                                  record.isFavorite
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                  color: record.isFavorite
+                                      ? Colors.pink
+                                      : colorScheme.onSurfaceVariant,
+                                  size: 20,
+                                ),
+                              ),
                               Text(
                                 _formatDate(record.completedAt),
                                 style: theme.textTheme.labelSmall?.copyWith(
@@ -253,7 +331,7 @@ class ProgressScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 4),
                           Row(
                             children: [
                               for (var i = 1; i <= 5; i++)
@@ -283,9 +361,15 @@ class ProgressScreen extends StatelessWidget {
                                 ?.copyWith(height: 1.45),
                           ),
                           const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
+                          Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: 4,
                             children: [
+                              TextButton.icon(
+                                onPressed: () => _editRecord(context, record),
+                                icon: const Icon(Icons.edit_outlined, size: 16),
+                                label: const Text('Edit'),
+                              ),
                               TextButton.icon(
                                 onPressed: () => _copyRecord(context, record),
                                 icon: const Icon(Icons.copy_rounded, size: 16),
@@ -315,6 +399,82 @@ class ProgressScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _EditRecordDialog extends StatefulWidget {
+  const _EditRecordDialog({required this.record});
+
+  final PracticeRecord record;
+
+  @override
+  State<_EditRecordDialog> createState() => _EditRecordDialogState();
+}
+
+class _EditRecordDialogState extends State<_EditRecordDialog> {
+  late final TextEditingController _controller;
+  late int _rating;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.record.draftText);
+    _rating = widget.record.confidenceRating;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Edit ${widget.record.topicTitle}'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _controller,
+              maxLines: 5,
+              decoration: InputDecoration(
+                labelText: 'Introduction text',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'Confidence',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            ConfidenceRating(
+              rating: _rating,
+              onChanged: (value) => setState(() => _rating = value),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop((
+            text: _controller.text.trim(),
+            rating: _rating,
+          )),
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }

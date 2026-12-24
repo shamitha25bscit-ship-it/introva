@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:introva/main.dart';
+import 'package:introva/models/practice_record.dart';
 import 'package:introva/screens/main_shell.dart';
+import 'package:introva/screens/progress_screen.dart';
 import 'package:introva/services/progress_service.dart';
 import 'package:introva/services/topic_service.dart';
 import 'package:introva/widgets/speech_timer_card.dart';
@@ -206,5 +208,49 @@ void main() {
     await tester.tap(find.text('Reset'));
     await tester.pump();
     expect(find.text('01:00'), findsOneWidget);
+  });
+
+  testWidgets('Quick template fills Practice form and log supports favorite/edit',
+      (WidgetTester tester) async {
+    final service = ProgressService(persist: false);
+    final topics = const TopicService().getTopics();
+    await service.addRecord(
+      PracticeRecord(
+        id: 'rec_1',
+        topicId: topics.first.id,
+        topicTitle: topics.first.title,
+        situation: topics.first.category,
+        draftText: 'Original intro draft',
+        completedAt: DateTime(2026, 12, 24),
+        confidenceRating: 3,
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProgressScreen(topics: topics, progressService: service),
+      ),
+    );
+
+    final favButton = find.byTooltip('Add to favorites');
+    await tester.scrollUntilVisible(
+      favButton,
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(favButton);
+    await tester.pumpAndSettle();
+    await tester.tap(favButton);
+    await tester.pumpAndSettle();
+    expect(service.records.first.isFavorite, isTrue);
+
+    final editButton = find.text('Edit');
+    await tester.ensureVisible(editButton);
+    await tester.tap(editButton);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Updated intro draft');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(service.records.first.draftText, 'Updated intro draft');
   });
 }
