@@ -130,4 +130,47 @@ void main() {
 
     expect(find.text('Practice Prompts'), findsOneWidget);
   });
+
+  testWidgets('Settings updates profile, theme mode, and resets progress', (
+    WidgetTester tester,
+  ) async {
+    final service = ProgressService(persist: false);
+    await service.toggleTopicComplete('elevator_pitch');
+    expect(service.totalCompletedTopics, 1);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MainShell(progressService: service),
+      ),
+    );
+
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Profile & Settings'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(0), 'Maya');
+    await tester.tap(find.text('Save Profile'));
+    await tester.pumpAndSettle();
+    expect(service.userName, 'Maya');
+
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(service.themeMode, ThemeMode.dark);
+
+    final resetButton = find.text('Reset Progress');
+    await tester.scrollUntilVisible(
+      resetButton,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(resetButton);
+    await tester.pumpAndSettle();
+    await tester.tap(resetButton);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(service.totalCompletedTopics, 0);
+  });
 }

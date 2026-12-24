@@ -1,4 +1,5 @@
 import 'package:introva/models/intro_topic.dart';
+import 'package:introva/screens/settings_screen.dart';
 import 'package:introva/screens/topic_detail_screen.dart';
 import 'package:introva/services/progress_service.dart';
 import 'package:introva/services/topic_service.dart';
@@ -55,6 +56,18 @@ class HomeScreen extends StatelessWidget {
                 onPressed: () => onNavigateTab(3),
                 tooltip: 'View progress',
                 icon: const Icon(Icons.insights_outlined),
+              ),
+              IconButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          SettingsScreen(progressService: progressService),
+                    ),
+                  );
+                },
+                tooltip: 'Profile & Settings',
+                icon: const Icon(Icons.settings_outlined),
               ),
             ],
           ),

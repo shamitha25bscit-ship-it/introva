@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:introva/models/intro_topic.dart';
 import 'package:introva/models/practice_record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,17 +16,20 @@ class ProgressService extends ChangeNotifier {
   static const _recordsKey = 'introva_practice_records';
   static const _userNameKey = 'introva_user_name';
   static const _userRoleKey = 'introva_user_role';
+  static const _themeModeKey = 'introva_theme_mode';
 
   final Set<String> _completedTopicIds = {};
   final Set<String> _completedPromptIds = {};
   final List<PracticeRecord> _records = [];
   String _userName = '';
   String _userRole = '';
+  ThemeMode _themeMode = ThemeMode.system;
   bool _loaded = false;
 
   bool get isLoaded => _loaded;
   String get userName => _userName;
   String get userRole => _userRole;
+  ThemeMode get themeMode => _themeMode;
   Set<String> get completedTopicIds => Set.unmodifiable(_completedTopicIds);
   Set<String> get completedPromptIds => Set.unmodifiable(_completedPromptIds);
   List<PracticeRecord> get records => List.unmodifiable(_records);
@@ -83,6 +87,7 @@ class ProgressService extends ChangeNotifier {
         ..addAll(prefs.getStringList(_completedPromptsKey) ?? const []);
       _userName = prefs.getString(_userNameKey) ?? '';
       _userRole = prefs.getString(_userRoleKey) ?? '';
+      _themeMode = _parseThemeMode(prefs.getString(_themeModeKey));
 
       final rawRecords = prefs.getStringList(_recordsKey) ?? const [];
       _records.clear();
@@ -121,9 +126,36 @@ class ProgressService extends ChangeNotifier {
       );
       await prefs.setString(_userNameKey, _userName);
       await prefs.setString(_userRoleKey, _userRole);
+      await prefs.setString(_themeModeKey, _themeMode.name);
     } catch (_) {
       // Ignore persistence write failures gracefully.
     }
+  }
+
+  ThemeMode _parseThemeMode(String? value) {
+    switch (value) {
+      case 'light':
+        return ThemeMode.light;
+      case 'dark':
+        return ThemeMode.dark;
+      default:
+        return ThemeMode.system;
+    }
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> resetProgress() async {
+    _completedTopicIds.clear();
+    _completedPromptIds.clear();
+    _records.clear();
+    notifyListeners();
+    await _save();
   }
 
   Future<void> toggleTopicComplete(String topicId) async {

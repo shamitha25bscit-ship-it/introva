@@ -18,22 +18,27 @@ class IntrovaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final service = progressService ?? ProgressService(persist: false);
 
-    return MaterialApp(
-      title: 'Introva',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4F46E5)),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF4F46E5),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
-      themeMode: ThemeMode.system,
-      home: SplashScreen(progressService: service),
+    return ListenableBuilder(
+      listenable: service,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'Introva',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4F46E5)),
+            useMaterial3: true,
+          ),
+          darkTheme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF4F46E5),
+              brightness: Brightness.dark,
+            ),
+            useMaterial3: true,
+          ),
+          themeMode: service.themeMode,
+          home: SplashScreen(progressService: service),
+        );
+      },
     );
   }
 }
